@@ -1,31 +1,32 @@
+from pathlib import Path
+
 import joblib
 import pandas as pd
 
 
-MODEL_PATH = "../models/predict_flag_invoice.pkl"
-SCALER_PATH = "../models/scaler.pkl"
+MODEL_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "invoice_flagging"
+    / "models"
+)
+MODEL_PATH = MODEL_DIR / "predict_flag_invoice.pkl"
+SCALER_PATH = MODEL_DIR / "scaler.pkl"
 
 
-def load_model(model_path: str = MODEL_PATH):
+def load_model(model_path: Path = MODEL_PATH):
     """
     Load the trained invoice flag classifier.
     """
 
-    with open(model_path, "rb") as f:
-        model = joblib.load(f)
-
-    return model
+    return joblib.load(model_path)
 
 
-def load_scaler(scaler_path: str = SCALER_PATH):
+def load_scaler(scaler_path: Path = SCALER_PATH):
     """
     Load the scaler used during model training.
     """
 
-    with open(scaler_path, "rb") as f:
-        scaler = joblib.load(f)
-
-    return scaler
+    return joblib.load(scaler_path)
 
 
 def predict_invoice_flag(input_data):
@@ -55,7 +56,9 @@ def predict_invoice_flag(input_data):
         "invoice_quantity",
         "invoice_dollars",
         "Freight",
+        "total_brands",
         "total_item_quantity",
+        "days_po_to_invoice",
         "total_item_dollars"
     ]
 
@@ -65,8 +68,13 @@ def predict_invoice_flag(input_data):
     # Scale the input data
     X_scaled = scaler.transform(X)
 
-    # Make prediction
-    input_df["Predicted_Flag"] = model.predict(X_scaled)
+    model_prediction = model.predict(X_scaled)
+    policy_flag = (
+        (input_df["invoice_dollars"] - input_df["total_item_dollars"]).abs() > 5
+    ) | (input_df["days_po_to_invoice"] > 10)
+    input_df["Predicted_Flag"] = (
+        (model_prediction == 1) | policy_flag.to_numpy()
+    ).astype(int)
 
     return input_df
 

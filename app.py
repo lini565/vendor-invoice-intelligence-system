@@ -70,23 +70,16 @@ if selected_model == "Freight Cost Prediction":
     st.markdown("""
     **Objective:**
 
-    Predict freight cost for a vendor invoice using **Quantity**
-    and **Invoice Dollars** to support budgeting, forecasting,
-    and vendor negotiations.
+    Predict freight cost for a vendor invoice using **Invoice
+    Dollars** to support budgeting, forecasting, and vendor
+    negotiations.
     """)
 
     with st.form("freight_form"):
 
-        col1, col2 = st.columns(2)
+        col1, _ = st.columns(2)
 
         with col1:
-            quantity = st.number_input(
-                "📦 Quantity",
-                min_value=1,
-                value=1200
-            )
-
-        with col2:
             dollars = st.number_input(
                 "💵 Invoice Dollars",
                 min_value=1.0,
@@ -100,7 +93,6 @@ if selected_model == "Freight Cost Prediction":
     if submit_freight:
 
         input_data = {
-            "Quantity": [quantity],
             "Dollars": [dollars]
         }
 
@@ -172,6 +164,18 @@ else:
                 value=2476.0
             )
 
+        total_brands = st.number_input(
+            "Total Brands",
+            min_value=1,
+            value=1
+        )
+
+        days_po_to_invoice = st.number_input(
+            "Days from PO to Invoice",
+            min_value=0.0,
+            value=0.0
+        )
+
         submit_flag = st.form_submit_button(
             "🧠 Evaluate Invoice Risk"
         )
@@ -182,7 +186,9 @@ else:
             "invoice_quantity": [invoice_quantity],
             "invoice_dollars": [invoice_dollars],
             "Freight": [freight],
+            "total_brands": [total_brands],
             "total_item_quantity": [total_item_quantity],
+            "days_po_to_invoice": [days_po_to_invoice],
             "total_item_dollars": [total_item_dollars]
         }
 

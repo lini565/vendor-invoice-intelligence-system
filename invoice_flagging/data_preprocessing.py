@@ -63,7 +63,7 @@ def create_invoice_risk_label(row):
     ) > 5:
         return 1
 
-    if row["avg_receiving_delay"] > 10:
+    if row["days_po_to_invoice"] > 10:
         return 1
 
     return 0

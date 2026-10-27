@@ -147,6 +147,8 @@ Users can enter:
 - Invoice Dollars
 - Total Item Quantity
 - Total Item Dollars
+- Total Brands
+- Days from PO to Invoice
 
 The application evaluates the invoice and determines whether it is:
 

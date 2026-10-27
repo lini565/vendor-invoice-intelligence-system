@@ -21,7 +21,8 @@ def predict_freight_cost(input_data):
     """Predict freight cost for new vendor invoices."""
     model = load_model()
     input_df = pd.DataFrame(input_data)
-    input_df["Predicted_Freight"] = model.predict(input_df).round()
+    features = list(model.feature_names_in_)
+    input_df["Predicted_Freight"] = model.predict(input_df[features]).round()
     return input_df
 
 
